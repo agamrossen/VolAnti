@@ -49,6 +49,7 @@
 #include "epaper_draw.h"
 #include "ui_config.h"
 #include "event_log.h"
+#include "alarm_store.h"
 #include "settings.h"
 #include "led_ws2812.h"
 #include "lora_link.h"
@@ -2415,8 +2416,19 @@ static int run_quad_pipeline(uint32_t seconds, bool armed, double thr,
                     }
                 }
 
-                disp.alerts_local  = evlog_count_local();
-                disp.alerts_remote = evlog_count_remote();
+                /* LIFETIME COUNTS, from flash, so the number a resident
+                 * reads off this page survives a reset and a power cut.
+                 * Since-boot counts only when the store did not come up.
+                 * Saturated, because the page field is 16 bits. */
+                if (alarm_store_ready()) {
+                    const uint32_t ll = alarm_store_life_local();
+                    const uint32_t lr = alarm_store_life_remote();
+                    disp.alerts_local  = (uint16_t)(ll > 0xFFFFu ? 0xFFFFu : ll);
+                    disp.alerts_remote = (uint16_t)(lr > 0xFFFFu ? 0xFFFFu : lr);
+                } else {
+                    disp.alerts_local  = evlog_count_local();
+                    disp.alerts_remote = evlog_count_remote();
+                }
                 snprintf(disp.unit_id, sizeof(disp.unit_id), "N-%04X",
                          (unsigned)lora_link_device_id());
                 disp.radio_on = lora_link_ready() ? 1u : 0u;
@@ -6223,6 +6235,9 @@ static void dispatch_line(const char *line)
             bootrec_mirror_count() > 0u) {
             bootrec_mirror_dump();
         }
+        /* And what flash holds: the lifetime totals, the running time and
+         * the stored alarms. This is the part that survives a power cut. */
+        alarm_store_dump();
         trace_ack("V", TRACE_ACK_OK);
     } else if (line[0] == 'K' || line[0] == 'k') {
         int idx = 0, m2 = 0, rate = 0;
@@ -6342,6 +6357,13 @@ void app_main(void)
         trace_text("WARN Tier-3 unavailable: could not claim its state at "
                    "boot\n");
     }
+
+    /* The alarm store reads NVS back and starts its writer. Here, and not
+     * beside bootrec_begin(): that call has to be first and fast, and this
+     * one does 64 small flash reads. settings_get() first, because settings.c
+     * is what recovers an NVS partition that will not mount. */
+    (void)settings_get();
+    alarm_store_init();
 
     trace_text("\nSENTRY-NODE STAGE1A READY\n");
 

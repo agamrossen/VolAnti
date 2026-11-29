@@ -65,7 +65,7 @@ typedef struct {
     char     warn[EPAPER_LINE_MAX + 1];        /* "" when nothing is wrong   */
     char     unit_id[EPAPER_WORD_MAX + 1];     /* this box, "N-F2CF"         */
     char     last_src[EPAPER_WORD_MAX + 1];    /* last peer heard, or ""     */
-    uint16_t alerts_local;                     /* since power-up             */
+    uint16_t alerts_local;                     /* lifetime: alarm_store.h    */
     uint16_t alerts_remote;
     int32_t  last_alert_min;                   /* < 0 = nothing yet          */
     uint32_t up_min;

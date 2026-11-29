@@ -41,7 +41,7 @@ Keep the two builds in separate directories. The `-DSDKCONFIG` option is what st
 Three things that will save you an evening.
 
 1. **Never assume the serial port.** The ESP32-S3's native USB re-enumerates on every reset and the name differs between bootloader and application. List ports from the terminal each time, and if `idf.py` picks the wrong one give it `-p`.
-2. **Erase before the first flash of a new unit.** The image expects clean settings storage. Leftovers from an interrupted flash produce confusing boots. Later flashes of the same unit can leave out `erase-flash`.
+2. **Erase before the first flash of a new unit.** The image expects clean settings storage. Leftovers from an interrupted flash produce confusing boots. Later flashes of the same unit can leave out `erase-flash`, and on a unit that has been on watch they must: `erase-flash` also erases its stored alarms and running time.
 3. **Use a data cable.** Charge-only USB-C cables are the most common reason a board does not show up, ahead of every real fault seen so far.
 
 The unit boots to LISTENING in about two seconds and needs nothing else. The serial console stays available. Send `I` for the pin map and the board the image was built for, and watch the frame line for the score, the best rate and the tier states.

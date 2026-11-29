@@ -1,4 +1,5 @@
 #include "event_log.h"
+#include "alarm_store.h"
 #include "boot_rec.h"
 
 #include <stdio.h>
@@ -122,6 +123,9 @@ void evlog_close(uint32_t now_ms, uint8_t release)
      * than on open so the mirrored entry carries its duration and its real
      * release reason rather than a half-written one. */
     bootrec_mirror_push(r);
+    /* AND WHERE A POWER CUT CANNOT. Alarms only, queued to a writer task:
+     * no flash write happens on this path. See alarm_store.h. */
+    alarm_store_note(r);
     s_open = -1;
 }
 

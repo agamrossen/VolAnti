@@ -52,6 +52,10 @@ Tier 1 catches arrivals and changes. Tier 2 catches an arrival that then hovers,
 
 The alert is the first tier to be sure. Outputs hold for 5 s with a countdown on the screen, and the slow accumulators freeze while the outputs are active so the unit's own beeper cannot feed the detector.
 
+## What the unit remembers
+
+Three records, in order of what they survive. The last 64 log entries are in RAM, and an alarm takes about four of them: the detection and three rows about what the outputs then did. A copy in RTC memory survives a reset, which matters because opening the serial port resets this board. And each alarm and the unit's total running time are written to flash, which survives a power cut. That last record is what a false alarm rate can be computed from. See [deploying](deploying.md#the-alarm-record).
+
 ## Why the thresholds are low
 
 For this use a missed aircraft costs far more than a false beep. So the thresholds sit low and the false alarm defence is the trackers: a real, stable, physically plausible rotor rate that persists. That rejects noise better than a high threshold does, because a high threshold also rejects quiet real drones.

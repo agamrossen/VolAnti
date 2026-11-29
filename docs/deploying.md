@@ -53,10 +53,18 @@ The USB input is the charger and the battery stays fitted. It is the buffer that
 
 | When | What |
 |---|---|
-| Weekly | Green blink present, screen sane, note the alert count |
+| Weekly | Green blink present, screen sane, note the alert count and the date |
 | 3 months | Open one mains unit and look at the cell for swelling |
 | 6 months | Replace cells. Check the silica sachets. A saturated one means that unit's seal has failed. |
 | After any alert | Pull the event log and keep it. Real events are the rarest data this project has. |
+
+## The alarm record
+
+A false alarm rate is alarms divided by hours on watch, so a mounted unit keeps both numbers in flash, where a reset or a power cut cannot reach them. Each alarm is written as it is logged: which tier fired, the rate it locked to, the score, and how many hours the unit had been running in total at that moment. The total running time is written once an hour. The count on the main screen is the lifetime count from that record, so it carries on through resets and power cuts, and a unit on watch for months shows every alarm it has raised in that time.
+
+To read it, connect USB, open the serial console and send `V`. After the alerts held in memory it prints the lifetime totals, the hours running and the last 64 stored alarms, oldest first.
+
+Limits. There is no audio behind an alarm and no clock time, because the unit has no clock: an alarm is placed by hours of running time, so write down the date when you read a count. Up to an hour of running time is lost at each power cut or reset, and opening the serial port is a reset. `idf.py erase-flash` clears the record and a plain `idf.py flash` keeps it.
 
 ## Drills
 

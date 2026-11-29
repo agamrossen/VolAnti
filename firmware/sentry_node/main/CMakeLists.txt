@@ -37,6 +37,11 @@ idf_component_register(SRCS "sentry_node.c" "detector.c" "source.c"
                             "detector_t4.c"
                             # --- the standalone field build ---
                             "settings.c" "event_log.c"
+                            # --- the flash survivor.
+                            # One NVS record per alarm and the lifetime
+                            # running time, so a mounted unit can report
+                            # alarms per hour on watch after a power cut.
+                            "alarm_store.c"
                             # --- the RTC survivor.
                             # Boot records, live counters and
                             # an event-ring mirror in RTC_NOINIT memory,

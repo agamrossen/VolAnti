@@ -15,7 +15,9 @@
  *
  * It is not persistent. There are no flash writes here, on the hot path or off
  * it: a pulled battery loses the ring, which is why the paper log exists
- * beside it. It is not a trace - it holds decisions, not frames. And it does
+ * beside it. The record that does survive a power cut is alarm_store.c, which
+ * takes each closed alarm from evlog_close() and writes it to NVS from its own
+ * task. It is not a trace - it holds decisions, not frames. And it does
  * not self-learn: nothing reads it back into the detector.
  *
  * Entries are stamped in uptime milliseconds, because that is the only clock

@@ -627,7 +627,7 @@ static void page_main_draw(uint8_t rot)
     ov_hline(PG_X0, PG_X1, HOME_RULE_Y, rot);
 
     /* THE FOOTER, two fields and nothing else: what it is hearing, and how
-     * many times it has fired since power-on. */
+     * many times it has fired in its life, which alarm_store.c keeps. */
     ov_text_at(PG_X0, HOME_FOOT_Y, m->ambient[0] ? m->ambient : "----", 2, rot);
     /* ---- local plus remote --------------------------------------------
      * The count an operator reads off this screen is "how many alerts has
